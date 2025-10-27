@@ -20,6 +20,10 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Footer from "./components/layout/Footer";
 import TopBar from "./components/layout/Topbar";
 import { AuthProvider } from "./context/AuthContext";
+<<<<<<< HEAD
+=======
+import { CartProvider } from "./context/CartContext";
+>>>>>>> 7cf717e57a040b0cfbcaf9b5c20d84bdc878acda
 
 // Pages
 import ChatbotDrawer from "./components/chatbot/ChatbotDrawer";
@@ -33,7 +37,15 @@ import Login from "./pages/Login";
 import Marketplace from "./pages/Marketplace";
 import Payments from "./pages/Payments";
 import Signup from "./pages/Signup";
+<<<<<<< HEAD
 // Simple 404
+=======
+import IoTQualityDashboard from "./pages/IoTQualityDashboard";
+import AboutUs from "./pages/AboutUs";
+import Buy from "./pages/Buy";
+import Cart from "./pages/Cart";
+// Simple 404 Page
+>>>>>>> 7cf717e57a040b0cfbcaf9b5c20d84bdc878acda
 function NotFound() {
   return (
     <h2 style={{ textAlign: "center", marginTop: "2rem" }}>
@@ -69,6 +81,7 @@ function AppLayout() {
 
 export default function App() {
   return (
+<<<<<<< HEAD
     <LanguageProvider>
       <AuthProvider>
         <Router>
@@ -100,5 +113,39 @@ export default function App() {
         </Router>
       </AuthProvider>
     </LanguageProvider>
+=======
+    <AuthProvider>
+      <CartProvider>
+      <Router>
+        <ToastContainer position="top-right" autoClose={3000} />
+        <Routes>
+          {/* All routes share AppLayout */}
+          <Route element={<AppLayout />}>
+            {/* Public routes */}
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+
+            {/* Protected routes */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/marketplace" element={<Marketplace />} />
+              <Route path="/marketplace/list" element={<ListProduce />} />
+              <Route path="/crop-prediction" element={<CropPrediction />} />
+              <Route path="/learning-hub" element={<LearningHub />} />
+              <Route path="/iot-quality" element={<IoTQualityDashboard />} />
+              <Route path="/About" element={<AboutUs />} />
+              <Route path="/buy" element={<Buy />} />
+              <Route path="/cart" element={<Cart />} />
+            </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Router>
+      </CartProvider>
+    </AuthProvider>
+>>>>>>> 7cf717e57a040b0cfbcaf9b5c20d84bdc878acda
   );
 }
