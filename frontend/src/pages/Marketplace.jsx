@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import ProduceCard from "../components/ProduceCard";
 import demoProducts from "../data/demoProducts";
 import { getProduceList } from "../services/ProduceService";
+import { Link, useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext"; // Make sure you have CartContext
 
 const statusOptions = ["All", "Verified", "Pending", "Failed"];
 const sortOptions = [
@@ -21,6 +22,7 @@ function useDebounced(value, delay = 300) {
   }, [value, delay]);
   return v;
 }
+
 function SkeletonCard() {
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -42,32 +44,30 @@ function SkeletonCard() {
 }
 
 export default function Marketplace() {
-  /* Data state */
+  const navigate = useNavigate();
+  const { addToCart } = useCart(); // Get addToCart from context
+
   const [loading, setLoading] = useState(true);
   const [produceList, setProduceList] = useState([]);
-  const [error, setError] = useState(""); // clear and specific error keeps UX transparent [web:154]
+  const [error, setError] = useState("");
 
-  /* UI state */
   const [q, setQ] = useState("");
   const [cropFilter, setCropFilter] = useState("All");
-  const [status, setStatus] = useState("Verified"); // default to verified to build trust and reduce noise [web:154]
-  const [refreshing, setRefreshing] = useState(false); // non-blocking background refresh improves responsiveness [web:154]
+  const [status, setStatus] = useState("Verified");
+  const [refreshing, setRefreshing] = useState(false);
   const [location, setLocation] = useState("All");
   const [priceMax, setPriceMax] = useState(100);
   const [sortBy, setSortBy] = useState("featured");
   const [visible, setVisible] = useState(9);
 
-  const dq = useDebounced(q, 300); // smooth search typing experience [web:154]
+  const dq = useDebounced(q, 300);
 
-  /* Shared fetch with background refresh support */
   async function fetchData({ background = false } = {}) {
     if (!background) setLoading(true);
     setError("");
     try {
       const data = await getProduceList();
-      // Fallback: if backend returns empty/undefined, use demo products
-      const normalized =
-        Array.isArray(data) && data.length > 0 ? data : demoProducts;
+      const normalized = Array.isArray(data) && data.length > 0 ? data : demoProducts;
       setProduceList(normalized);
     } catch (err) {
       console.error("Error fetching produce", err);
@@ -78,38 +78,33 @@ export default function Marketplace() {
     }
   }
 
-  // reusing one fetcher prevents duplication and keeps logic consistent across loads [web:154]
-
   useEffect(() => {
     fetchData();
-  }, []); // initial load pulled once, subsequent refreshes use background mode [web:154]
+  }, []);
 
-  /* Derive filter lists */
   const crops = useMemo(() => {
     const set = new Set(produceList.map((i) => i.crop));
     return ["All", ...Array.from(set)];
-  }, [produceList]); // dynamic crop list ensures filters reflect available items without hardcoding [web:154]
+  }, [produceList]);
 
   const locations = useMemo(() => {
     const set = new Set(produceList.map((i) => i.location));
     return ["All", ...Array.from(set)];
-  }, [produceList]); // same approach for location provides flexible discovery across regions [web:154]
+  }, [produceList]);
 
   const maxPrice = useMemo(() => {
     return Math.max(100, ...produceList.map((i) => Number(i.price) || 0));
-  }, [produceList]); // slider bounds adapt to data to prevent dead ranges [web:154]
+  }, [produceList]);
 
   useEffect(() => {
     setPriceMax(maxPrice);
-  }, [maxPrice]); // auto-sets initial slider to max for intuitive “show all” behavior [web:154]
+  }, [maxPrice]);
 
-  /* Derived pending banner state */
   const hasPending = useMemo(
     () => produceList.some((i) => (i.quality || i.status) === "Pending"),
     [produceList]
-  ); // pending banner sets expectations and ties into the IoT verification story [web:190]
+  );
 
-  /* Filter + sort pipeline */
   const filtered = useMemo(() => {
     let res = [...produceList];
 
@@ -122,15 +117,9 @@ export default function Marketplace() {
           i.location?.toLowerCase().includes(s)
       );
     }
-    if (cropFilter !== "All") {
-      res = res.filter((i) => i.crop === cropFilter);
-    }
-    if (status !== "All") {
-      res = res.filter((i) => (i.quality || i.status) === status);
-    }
-    if (location !== "All") {
-      res = res.filter((i) => i.location === location);
-    }
+    if (cropFilter !== "All") res = res.filter((i) => i.crop === cropFilter);
+    if (status !== "All") res = res.filter((i) => (i.quality || i.status) === status);
+    if (location !== "All") res = res.filter((i) => i.location === location);
     res = res.filter((i) => Number(i.price) <= Number(priceMax));
 
     switch (sortBy) {
@@ -141,32 +130,32 @@ export default function Marketplace() {
         res.sort((a, b) => Number(b.price) - Number(a.price));
         break;
       case "newest":
-        res.sort(
-          (a, b) => new Date(b.harvestDate || 0) - new Date(a.harvestDate || 0)
-        );
+        res.sort((a, b) => new Date(b.harvestDate || 0) - new Date(a.harvestDate || 0));
         break;
       case "rating":
         res.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0));
         break;
       default:
-        // featured: keep natural order or server-curated ordering
         break;
     }
     return res;
-  }, [produceList, dq, cropFilter, status, location, priceMax, sortBy]); // explicit pipeline makes behavior predictable and maintainable for future server-side filtering [web:154]
+  }, [produceList, dq, cropFilter, status, location, priceMax, sortBy]);
 
-  const visibleItems = filtered.slice(0, visible); // simple “Load more” pagination keeps initial load light and demo-friendly [web:154]
+  const visibleItems = filtered.slice(0, visible);
 
-  /* Actions */
   const handleView = (item) => {
-    // navigate to product detail later
     console.log("view", item);
-  }; // placeholder detail navigation keeps hooks minimal until detail page is ready [web:154]
+  };
 
   const handleBuy = (item) => {
-    // open checkout or request flow
-    console.log("buy", item);
-  }; // hook for future order flow without blocking the current UI [web:154]
+    // Redirect to Buy page
+    navigate("/buy", { state: { item } });
+  };
+
+  const handleAddToCart = (item) => {
+    addToCart(item, 1); // add quantity 1
+    navigate("/cart"); // redirect to Cart page
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-100">
@@ -177,14 +166,12 @@ export default function Marketplace() {
             <h1 className="text-3xl font-extrabold tracking-tight text-emerald-700">
               Marketplace
             </h1>
-            <p className="mt-1 text-gray-600">
-              Discover fresh produce from verified farmers.
-            </p>
+            <p className="mt-1 text-gray-600">Discover fresh produce from verified farmers.</p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/marketplace/list"
-              className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white shadow hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white shadow hover:bg-emerald-700"
             >
               + List Your Produce
             </Link>
@@ -199,24 +186,17 @@ export default function Marketplace() {
             </button>
           </div>
         </div>
-        {refreshing && (
-          <div className="mb-3 h-1 w-full overflow-hidden rounded bg-emerald-100">
-            <div className="h-full w-2/3 animate-pulse bg-emerald-400" />
-          </div>
-        )}{" "}
-        {/* non-blocking inline progress communicates background fetch without disrupting browsing [web:154] */}
-        {/* Pending verification banner */}
+
         {hasPending && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
-            Some listings are pending IoT quality verification and will appear
-            after approval.
+            Some listings are pending IoT quality verification and will appear after approval.
           </div>
-        )}{" "}
-        {/* expectation-setting banner improves clarity when items don’t show immediately after listing [web:190] */}
-        {/* Filters row */}
+        )}
+
+        {/* Filters */}
         <div className="mb-6 rounded-2xl border border-gray-100 bg-white/90 p-4 shadow-sm backdrop-blur">
+          {/* Search + Filters */}
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            {/* Search */}
             <div className="relative w-full md:max-w-sm">
               <input
                 type="text"
@@ -238,7 +218,6 @@ export default function Marketplace() {
               </svg>
             </div>
 
-            {/* Selects */}
             <div className="flex flex-wrap gap-2">
               <select
                 className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-emerald-400 focus:outline-none"
@@ -297,13 +276,12 @@ export default function Marketplace() {
                 onChange={(e) => setPriceMax(Number(e.target.value))}
                 className="h-2 w-48 cursor-pointer appearance-none rounded-lg bg-emerald-100"
               />
-              <span className="text-sm font-semibold text-emerald-700">
-                ₹ {priceMax}
-              </span>
+              <span className="text-sm font-semibold text-emerald-700">₹ {priceMax}</span>
             </div>
           </div>
         </div>
-        {/* Content grid */}
+
+        {/* Content */}
         {error ? (
           <div className="rounded-2xl border border-rose-100 bg-rose-50 p-6 text-rose-800">
             {error}
@@ -322,9 +300,7 @@ export default function Marketplace() {
               className="mb-4 h-40 w-40"
               loading="lazy"
             />
-            <h3 className="text-lg font-semibold text-gray-800">
-              No produce found
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800">No produce found</h3>
             <p className="mt-1 max-w-md text-sm text-gray-600">
               Try clearing filters or list a new item for buyers to discover.
             </p>
@@ -344,6 +320,7 @@ export default function Marketplace() {
                   item={item}
                   onView={() => handleView(item)}
                   onBuy={() => handleBuy(item)}
+                  onAddToCart={() => handleAddToCart(item)}
                 />
               ))}
             </div>
