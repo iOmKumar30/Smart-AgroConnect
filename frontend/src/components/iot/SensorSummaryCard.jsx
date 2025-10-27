@@ -75,9 +75,7 @@ function StatTile({
             variant="outlined"
             size="small"
             label={label}
-            sx={{
-              borderColor: alpha(c, 0.4),
-            }}
+            sx={{ borderColor: alpha(c, 0.4) }}
           />
           <Box
             sx={{
@@ -109,23 +107,28 @@ function StatTile({
 }
 
 export default function SensorSummaryCards({
-  temp,
-  humidity,
-  rainfall,
-  ph,
+  // From live MQTT (mapped in your page):
+  temp, // °C
+  moisturePct, // 0..100 (soil moisture as percentage)
+  ph, // 0..14 (decimals 1)
   n,
   p,
-  k,
-  pumpOnNow,
+  k, // mg/kg
+  methanePpm, // ppm
+  pumpOnNow, // boolean
 }) {
   const theme = useTheme();
+
+  // Dynamic color cue for methane: <= 10 ppm safe (success), else warning
+  const methaneColor =
+    methanePpm != null && Number(methanePpm) > 10 ? "warning" : "success";
 
   return (
     <Grid container spacing={2.25}>
       {/* Environment */}
       <Grid item xs={6} md={3}>
         <StatTile
-          label="Temp"
+          label="Temperature"
           value={temp}
           unit="°C"
           icon={<Thermostat fontSize="small" />}
@@ -134,20 +137,11 @@ export default function SensorSummaryCards({
       </Grid>
       <Grid item xs={6} md={3}>
         <StatTile
-          label="Humidity"
-          value={humidity}
+          label="Soil Moisture"
+          value={moisturePct}
           unit="%"
           icon={<Opacity fontSize="small" />}
           color="info"
-        />
-      </Grid>
-      <Grid item xs={6} md={3}>
-        <StatTile
-          label="Rainfall"
-          value={rainfall}
-          unit=" mm"
-          icon={<WaterDrop fontSize="small" />}
-          color="primary"
         />
       </Grid>
       <Grid item xs={6} md={3}>
@@ -158,6 +152,16 @@ export default function SensorSummaryCards({
           icon={<Science fontSize="small" />}
           color="success"
           decimals={1}
+        />
+      </Grid>
+      <Grid item xs={6} md={3}>
+        <StatTile
+          label="Methane"
+          value={methanePpm ?? 0}
+          unit=" ppm"
+          icon={<WaterDrop fontSize="small" />} // You can swap to a gas icon if preferred
+          color={methaneColor}
+          decimals={0}
         />
       </Grid>
 

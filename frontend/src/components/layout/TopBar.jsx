@@ -9,6 +9,7 @@ import {
   Person as PersonIcon,
   Science as ScienceIcon,
   ShoppingBag as ShoppingBagIcon,
+  SmartToy as SmartToyIcon,
   AccountBalanceWallet as WalletIcon,
 } from "@mui/icons-material";
 import {
@@ -38,12 +39,6 @@ const navActions = [
   { to: "/learning-hub", label: "Learning Hub", icon: <MenuBookIcon /> },
 ];
 
-const auxActions = [
-  { to: "/language", label: "Language", icon: <LanguageIcon /> },
-  { to: "/notifications", label: "Notifications", icon: <NotificationsIcon /> },
-  { to: "/profile", label: "Profile", icon: <PersonIcon /> },
-];
-
 // Motion (modern create API)
 const MotionBox = motion.create(Box);
 const MotionIconButton = motion.create(IconButton);
@@ -51,6 +46,8 @@ const MotionIconButton = motion.create(IconButton);
 export default function TopBar({
   appTitle = "Smart AgroConnect",
   notifCount = 2,
+  onOpenLanguage,
+  onOpenChat, // <-- injected from AppLayout to open the language dialog
 }) {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -75,7 +72,6 @@ export default function TopBar({
       sx={{
         zIndex: (t) => t.zIndex.drawer + 1,
         borderBottom: `1px solid ${alpha(theme.palette.common.white, 0.08)}`,
-        // Gradient surface with subtle translucency for frosted feel
         background: `linear-gradient(180deg, ${alpha(
           emeraldStart,
           0.92
@@ -207,12 +203,11 @@ export default function TopBar({
             sx={{ mx: 0.75, borderColor: alpha("#fff", 0.14) }}
           />
 
-          {/* Aux actions */}
+          {/* Language trigger (opens dialog) */}
           <Tooltip title="Language" arrow>
             <MotionIconButton
               {...hoverScale}
-              component={Link}
-              to="/language"
+              onClick={onOpenLanguage}
               aria-label="Language"
               size="small"
               sx={{
@@ -223,7 +218,23 @@ export default function TopBar({
               <LanguageIcon />
             </MotionIconButton>
           </Tooltip>
-
+          <Tooltip title="Agri Chatbot" arrow>
+            {" "}
+            <MotionIconButton
+              {...hoverScale}
+              onClick={onOpenChat}
+              aria-label="Agri Chatbot"
+              size="small"
+              sx={{
+                color: "common.white",
+                "&:hover": { bgcolor: alpha("#ffffff", 0.12) },
+              }}
+            >
+              {" "}
+              <SmartToyIcon />{" "}
+            </MotionIconButton>
+          </Tooltip>
+          {/* Notifications */}
           <Tooltip title="Notifications" arrow>
             <MotionIconButton
               {...hoverScale}
@@ -242,6 +253,7 @@ export default function TopBar({
             </MotionIconButton>
           </Tooltip>
 
+          {/* Profile */}
           <Tooltip title="Profile" arrow>
             <MotionIconButton
               {...hoverScale}
@@ -272,7 +284,7 @@ export default function TopBar({
                   await logout?.();
                   navigate("/");
                 } catch {
-                  // optional: toast error
+                  // TODO: toast error if needed
                 }
               }}
               size="small"

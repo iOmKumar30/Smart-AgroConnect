@@ -1,0 +1,22 @@
+{
+  "appName": "Smart AgroConnect",
+  "nav": {
+    "home": "Home",
+    "learn": "Learning",
+    "market": "Marketplace",
+    "iot": "IoT Dashboard",
+    "payments": "Payments",
+    "logout": "Logout"
+  },
+  "language": {
+    "title": "Choose your language",
+    "subtitle": "The interface will update instantly",
+    "search": "Search languages...",
+    "selected": "Selected"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close"
+  }
+}
