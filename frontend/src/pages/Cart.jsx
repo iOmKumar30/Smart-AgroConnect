@@ -33,7 +33,7 @@ export default function Cart() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-100 py-10 px-4">
+    <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-green-100 py-10 px-4">
       <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden p-6">
         <h1 className="text-3xl font-bold text-emerald-700 mb-6">Your Cart</h1>
 
